@@ -1,1 +1,12 @@
-{"name":"multiplayer-lobby-starter","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node --test test.js"},"engines":{"node":">=18"}}
+{
+  "name": "orbit-obstacle-rush",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js engine.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

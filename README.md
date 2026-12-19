@@ -1,38 +1,33 @@
-# Orbit — multiplayer lobby starter
+# Orbit: Obstacle Rush — Multiplayer
+Version 2.0.0. A standalone original 3D obstacle game. All artwork is procedural; no third-party assets, runtime packages or API keys.
 
-A standalone, English-language game foundation. No external dependencies, API keys or game assets needed. The match screen is deliberately a placeholder so you can attach your own game.
+## Install / deploy
+1. Unzip the complete package. Upload the contents (including the public folder and engine.js) to a GitHub repository.
+2. On Render, choose New > Web Service, select the repository, set Language to Node, Build Command to npm install and Start Command to npm start. Leave Root Directory blank if the extracted files are at the repository root.
+3. Deploy, then share the resulting HTTPS URL. All players must connect to the same server instance.
+4. For local play, Node 18 or newer: npm start, then open http://localhost:3000. You can also play on other devices on your local Wi-Fi using the host computer's LAN IP and port 3000.
 
-## Start on your computer
+GitHub Pages alone cannot run the multiplayer server. Render is optional; any Node-capable host that supports Server-Sent Events works. Use one instance (rooms and matches live in RAM). A server restart clears sessions; this package does not deploy a public server itself.
 
-1. Install Node.js 18 or newer.
-2. Extract this ZIP, open a terminal in the folder containing package.json.
-3. Run `npm start`.
-4. Open http://localhost:3000.
+## Play
+Enter a name, create a public or private room (1–8 players; room capacities 2/4/6/8), or enter a six-character invite code. The host can select the course. Everyone presses Ready, and the host starts a synchronized five-second countdown. Solo practice is allowed. Return to the same lobby from the game menu or results.
 
-Open a second browser, private window or tab to enter as another player. Each tab has its own session. For devices on the same Wi-Fi, open http://YOUR-COMPUTER-IP:3000 on the other device; allow port 3000 through the local firewall if needed.
+* Lava Rush: race across molten islands, moving platforms and knockback hazards. Checkpoints reduce progress loss.
+* Rift Gauntlet: survive gates with changing openings and accelerating sweepers. Jump over low beams and slide under high ones.
+* Sky Tower: climb a sequence of rising, narrow platforms. Wall kicks and ledge recovery can save a missed jump.
+* Last Survivor: surviving on a collapsing grid of breakable tiles while knocking other players off.
 
-## Multiplayer over the internet
+Race maps feature checkpoints and ranked finish times; survival maps eliminate fallen players and rank by survival. The host can switch courses in the lobby.
 
-Everyone must use the same running Node.js server. Deploy the contents to any Node-capable host, or use your own server with HTTPS and a reverse proxy that supports server-sent events (disable response buffering for /api/events). The host supplies the PORT variable. Start command: npm start. Render is not specifically required. GitHub is suitable for the source repository, but **GitHub Pages alone cannot run this backend**. No public server has been deployed as part of this package.
+## Controls
+PC: WASD or arrow keys move relative to the camera. Space jumps (also wall jump / mantle during ledge grab). E dives once in the air; Shift slides while moving on ground; F punches. Click and drag to turn camera. Escape opens menu.
+Phone: virtual joystick; Jump, Dive, Slide and Punch buttons. Drag empty part of the screen to rotate camera. Slide is a hold action.
+Ledge clutch: approach a platform edge while falling just below its top, either moving toward it or diving. The LEDGE GRAB notice appears for a short window; press jump to mantle.
+Punches have a cooldown and stronger knockback when the attacker or target is diving. Watch the two ability meters.
 
-Rooms, temporary sessions and ready status are stored in memory: restarting the server clears them. This is a starter, not a production-scale infrastructure or matchmaking service.
-
-## Attach a game
-
-The browser fires a CustomEvent named `orbit:match-start` when the server transitions the entire room to the match phase. Its detail contains `room` (room code, public player IDs, roster, startAt) and `self`.
-
-Register your game initializer in app.js using `window.addEventListener('orbit:match-start', event => { /* start game */ });`. The current match screen is the placeholder. You will need to implement game-specific server commands and synchronized game state separately.
-
-## Included
-- Loading / connection screen, required player name
-- Public room list, private rooms, six-character room codes
-- Two, four, six or eight player rooms
-- Live room membership and Ready status through SSE
-- Host controls, kick, leave, host migration
-- Server-authoritative five-second countdown and match transition
-- Return to the same lobby
-- Disconnect grace period (20 seconds)
-- Responsive desktop and phone interface
+## Multiplayer implementation
+40 Hz authoritative physics, 20 Hz SSE match snapshots, HTTP input updates. Server controls positions, hazards, timers, finish/elimination and punch effects. Clients interpolate render positions and use shared deterministic obstacle layout. Private-room invite codes are never publicly listed. Host migration and disconnect grace period are preserved.
+The renderer is a lightweight custom perspective 3D Canvas renderer without external dependencies. It does not use a commercial game engine. Movement is interpolated, not client-side predicted, so remote internet latency can affect responsiveness.
 
 ## Test
-Run `npm test`. The integration test checks independent sessions, live updates, room capacity, private rooms, host privileges, synchronized countdown, match start, returning to lobby and host transfer.
+npm test runs integration and physics tests. Tests cover room creation, capacity, private rooms, host privileges, live SSE state and movement, course selection, jump/dive/slide/wall kick, clutch, punch knockback, race checkpoint and result, tile collapse and survival, solo practice, and simulation stability. Automated tests are not a substitute for a full device playthrough of every course.
